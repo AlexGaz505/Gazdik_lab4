@@ -3,22 +3,22 @@
 #include <mutex>
 #include <condition_variable>
 #include <chrono>
-#include "../Baranov_DLLTCP/Baranov_Message.h"
+#include "../Gazdik_DLLTCP/Gazdik_Message.h"
 
-class Baranov_Session {
+class Gazdik_Session {
 private:
-    std::queue<Baranov_Message> messages;
+    std::queue<Gazdik_Message> messages;
     std::mutex mtx;
     std::condition_variable cv;
     std::chrono::steady_clock::time_point lastActivity;
 public:
     int sessionId;
 
-    Baranov_Session(int id);
-    ~Baranov_Session() = default;
+    Gazdik_Session(int id);
+    ~Gazdik_Session() = default;
 
-    void addMessage(const Baranov_Message& m);
-    bool getMessage(Baranov_Message& m);
+    void addMessage(const Gazdik_Message& m);
+    bool getMessage(Gazdik_Message& m);
     void updateActivity();
     bool isTimedOut(int timeoutSeconds);
 };

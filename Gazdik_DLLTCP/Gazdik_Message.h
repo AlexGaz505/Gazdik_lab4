@@ -2,7 +2,7 @@
 #include <string>
 #include <cstdint>
 
-enum Baranov_Cmd {
+enum Gazdik_Cmd {
     CMD_CONNECT = 0,
     CMD_DISCONNECT = 1,
     CMD_INFO = 2,
@@ -10,24 +10,24 @@ enum Baranov_Cmd {
     CMD_CLOSE = 4
 };
 
-const int BARANOV_ID_BROADCAST = -1;
-const int BARANOV_ID_SERVER = -2;
+const int GAZDIK_ID_BROADCAST = -1;
+const int GAZDIK_ID_SERVER = -2;
 
-struct Baranov_Header {
+struct Gazdik_Header {
     int32_t receiverId;
     int32_t senderId;
     int32_t command;
     int32_t payloadBytes;
 };
 
-class Baranov_Message {
+class Gazdik_Message {
 public:
-    Baranov_Header header = { 0 };
+    Gazdik_Header header = { 0 };
     std::wstring textPayload;
 
-    Baranov_Message() = default;
+    Gazdik_Message() = default;
 
-    Baranov_Message(int target, int source, int cmd, const std::wstring& text = L"") {
+    Gazdik_Message(int target, int source, int cmd, const std::wstring& text = L"") {
         header.receiverId = target;
         header.senderId = source;
         header.command = cmd;
@@ -36,7 +36,7 @@ public:
     }
 };
 
-struct Baranov_InteropMessage {
+struct Gazdik_InteropMessage {
     int32_t to;
     int32_t msgType;
     wchar_t* data;

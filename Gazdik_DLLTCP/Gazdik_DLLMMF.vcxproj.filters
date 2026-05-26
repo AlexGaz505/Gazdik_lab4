@@ -21,16 +21,16 @@
     <ClInclude Include="pch.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Baranov_Message.h">
+    <ClInclude Include="Gazdik_Message.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Baranov_ITransport.h">
+    <ClInclude Include="Gazdik_ITransport.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Baranov_Exports.h">
+    <ClInclude Include="Gazdik_Exports.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Baranov_NetTransport.h">
+    <ClInclude Include="Gazdik_NetTransport.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -41,10 +41,10 @@
     <ClCompile Include="pch.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Baranov_Exports.cpp">
+    <ClCompile Include="Gazdik_Exports.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Baranov_NetTransport.cpp">
+    <ClCompile Include="Gazdik_NetTransport.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

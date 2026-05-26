@@ -1,0 +1,13 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Gazdik_Console/Gazdik_Console.vcxproj" Id="1d6d214d-9600-4534-a6fb-4f1e64849aee" />
+  <Project Path="Gazdik_Dialog/Gazdik_Dialog.csproj">
+    <BuildDependency Project="Gazdik_Console/Gazdik_Console.vcxproj" />
+    <BuildDependency Project="Gazdik_DLLTCP/Gazdik_DLLMMF.vcxproj" />
+  </Project>
+  <Project Path="Gazdik_DLLTCP/Gazdik_DLLMMF.vcxproj" Id="6cc90ddd-a295-4b73-bc20-a1ea9b2d0b27" />
+</Solution>

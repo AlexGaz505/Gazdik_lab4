@@ -5,20 +5,20 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace Baranov_Dialog
+namespace Gazdik_Dialog
 {
     public partial class Form1 : Form
     {
-        [DllImport("Baranov_DLLTCP.dll", CallingConvention = CallingConvention.Cdecl)]
-        public static extern void SendMessageFromSharp(Baranov_InteropMessage msg);
+        [DllImport("Gazdik_DLLTCP.dll", CallingConvention = CallingConvention.Cdecl)]
+        public static extern void SendMessageFromSharp(Gazdik_InteropMessage msg);
 
-        [DllImport("Baranov_DLLTCP.dll", CallingConvention = CallingConvention.Cdecl)]
-        public static extern bool ReceiveMessageFromSharp(ref Baranov_InteropMessage msg);
+        [DllImport("Gazdik_DLLTCP.dll", CallingConvention = CallingConvention.Cdecl)]
+        public static extern bool ReceiveMessageFromSharp(ref Gazdik_InteropMessage msg);
 
-        [DllImport("Baranov_DLLTCP.dll", CallingConvention = CallingConvention.Cdecl)]
+        [DllImport("Gazdik_DLLTCP.dll", CallingConvention = CallingConvention.Cdecl)]
         public static extern void CloseClientNode();
 
-        private Baranov_InteropMessage currentMsg = new Baranov_InteropMessage();
+        private Gazdik_InteropMessage currentMsg = new Gazdik_InteropMessage();
         private Thread listenerThread;
         private bool isConnected = false;
         private SynchronizationContext uiContext;
@@ -68,7 +68,7 @@ namespace Baranov_Dialog
             uiContext.Post(_ => HandleDisconnection(), null);
         }
 
-        private void ProcessIncomingMessage(Baranov_InteropMessage msg)
+        private void ProcessIncomingMessage(Gazdik_InteropMessage msg)
         {
             uiContext.Post(_ =>
             {
@@ -83,12 +83,12 @@ namespace Baranov_Dialog
 
                 switch (msg.msgType)
                 {
-                    case Baranov_Cmd.CMD_INFO:
+                    case Gazdik_Cmd.CMD_INFO:
                         List<string> ids = msg.data.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
                         RefreshComboBox(ids);
                         break;
 
-                    case Baranov_Cmd.CMD_DATA:
+                    case Gazdik_Cmd.CMD_DATA:
                         chatHistoryBox.AppendText(msg.data + "\r\n");
                         break;
                 }
@@ -143,7 +143,7 @@ namespace Baranov_Dialog
         {
             if (!isConnected || comboRecipient.SelectedIndex < 0) return;
 
-            int targetIndex = Baranov_Target.BROADCAST;
+            int targetIndex = Gazdik_Target.BROADCAST;
             if (comboRecipient.SelectedIndex > 0)
             {
                 string textId = comboRecipient.Text.Replace("Клиент ", "");
@@ -153,10 +153,10 @@ namespace Baranov_Dialog
             string textMsg = textMessage.Text;
             if (string.IsNullOrWhiteSpace(textMsg)) return;
 
-            Baranov_InteropMessage dataMsg = new Baranov_InteropMessage
+            Gazdik_InteropMessage dataMsg = new Gazdik_InteropMessage
             {
                 to = targetIndex,
-                msgType = Baranov_Cmd.CMD_DATA,
+                msgType = Gazdik_Cmd.CMD_DATA,
                 data = textMsg
             };
 
@@ -187,13 +187,13 @@ namespace Baranov_Dialog
         }
     }
 
-    public static class Baranov_Target
+    public static class Gazdik_Target
     {
         public const int BROADCAST = -1;
         public const int SERVER = -2;
     }
 
-    public enum Baranov_Cmd : int
+    public enum Gazdik_Cmd : int
     {
         CMD_CONNECT = 0,
         CMD_DISCONNECT = 1,
@@ -203,10 +203,10 @@ namespace Baranov_Dialog
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    public struct Baranov_InteropMessage
+    public struct Gazdik_InteropMessage
     {
         public int to;
-        public Baranov_Cmd msgType;
+        public Gazdik_Cmd msgType;
 
         [MarshalAs(UnmanagedType.LPWStr)]
         public String data;
@@ -214,8 +214,8 @@ namespace Baranov_Dialog
 
     public static class MsgFactory
     {
-        public static Baranov_InteropMessage connectMsg = new Baranov_InteropMessage { to = Baranov_Target.SERVER, msgType = Baranov_Cmd.CMD_CONNECT, data = "" };
-        public static Baranov_InteropMessage disconnectMsg = new Baranov_InteropMessage { to = Baranov_Target.SERVER, msgType = Baranov_Cmd.CMD_DISCONNECT, data = "" };
-        public static Baranov_InteropMessage infoMsg = new Baranov_InteropMessage { to = Baranov_Target.SERVER, msgType = Baranov_Cmd.CMD_INFO, data = "" };
+        public static Gazdik_InteropMessage connectMsg = new Gazdik_InteropMessage { to = Gazdik_Target.SERVER, msgType = Gazdik_Cmd.CMD_CONNECT, data = "" };
+        public static Gazdik_InteropMessage disconnectMsg = new Gazdik_InteropMessage { to = Gazdik_Target.SERVER, msgType = Gazdik_Cmd.CMD_DISCONNECT, data = "" };
+        public static Gazdik_InteropMessage infoMsg = new Gazdik_InteropMessage { to = Gazdik_Target.SERVER, msgType = Gazdik_Cmd.CMD_INFO, data = "" };
     }
 }

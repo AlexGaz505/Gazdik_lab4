@@ -1,4 +1,4 @@
-﻿namespace Baranov_Dialog
+﻿namespace Gazdik_Dialog
 {
     partial class Form1
     {

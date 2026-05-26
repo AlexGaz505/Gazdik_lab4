@@ -1,20 +1,20 @@
-#define BARANOV_DLL_EXPORTS
+#define GAZDIK_DLL_EXPORTS
 #include "pch.h"
-#include "Baranov_NetTransport.h"
+#include "Gazdik_NetTransport.h"
 #include <thread>
 
-boost::asio::io_context Baranov_NetTransport::serverIo;
-boost::asio::io_context Baranov_NetTransport::clientIo;
-std::map<int, std::shared_ptr<boost::asio::ip::tcp::socket>> Baranov_NetTransport::clientTable;
-std::mutex Baranov_NetTransport::globalNetMutex;
-std::condition_variable Baranov_NetTransport::queueCV;
-std::queue<Baranov_Message> Baranov_NetTransport::messageQueue;
-int Baranov_NetTransport::idGenerator = -1;
-std::shared_ptr<boost::asio::ip::tcp::socket> Baranov_NetTransport::persistentSocket;
-std::map<void*, std::shared_ptr<std::mutex>> Baranov_NetTransport::socketMutexes;
-std::mutex Baranov_NetTransport::socketMutexesLock;
+boost::asio::io_context Gazdik_NetTransport::serverIo;
+boost::asio::io_context Gazdik_NetTransport::clientIo;
+std::map<int, std::shared_ptr<boost::asio::ip::tcp::socket>> Gazdik_NetTransport::clientTable;
+std::mutex Gazdik_NetTransport::globalNetMutex;
+std::condition_variable Gazdik_NetTransport::queueCV;
+std::queue<Gazdik_Message> Gazdik_NetTransport::messageQueue;
+int Gazdik_NetTransport::idGenerator = -1;
+std::shared_ptr<boost::asio::ip::tcp::socket> Gazdik_NetTransport::persistentSocket;
+std::map<void*, std::shared_ptr<std::mutex>> Gazdik_NetTransport::socketMutexes;
+std::mutex Gazdik_NetTransport::socketMutexesLock;
 
-std::shared_ptr<std::mutex> Baranov_NetTransport::getSocketMutex(void* sockPtr) {
+std::shared_ptr<std::mutex> Gazdik_NetTransport::getSocketMutex(void* sockPtr) {
     std::scoped_lock lock(socketMutexesLock);
     if (socketMutexes.find(sockPtr) == socketMutexes.end()) {
         socketMutexes[sockPtr] = std::make_shared<std::mutex>();
@@ -22,7 +22,7 @@ std::shared_ptr<std::mutex> Baranov_NetTransport::getSocketMutex(void* sockPtr) 
     return socketMutexes[sockPtr];
 }
 
-void Baranov_NetTransport::send(Baranov_Message& m) {
+void Gazdik_NetTransport::send(Gazdik_Message& m) {
     std::shared_ptr<boost::asio::ip::tcp::socket> sock = directSocket;
 
     if (!sock && persistentSocket && persistentSocket->is_open()) {
@@ -41,7 +41,7 @@ void Baranov_NetTransport::send(Baranov_Message& m) {
         std::scoped_lock lock(*sockMutex);
 
         boost::system::error_code ec;
-        boost::asio::write(*sock, boost::asio::buffer(&m.header, sizeof(Baranov_Header)), ec);
+        boost::asio::write(*sock, boost::asio::buffer(&m.header, sizeof(Gazdik_Header)), ec);
         if (ec) throw boost::system::system_error(ec);
         if (m.header.payloadBytes > 0) {
             boost::asio::write(*sock, boost::asio::buffer(m.textPayload.data(), m.header.payloadBytes), ec);
@@ -50,7 +50,7 @@ void Baranov_NetTransport::send(Baranov_Message& m) {
     }
 }
 
-void Baranov_NetTransport::receive(Baranov_Message& m) {
+void Gazdik_NetTransport::receive(Gazdik_Message& m) {
     std::shared_ptr<boost::asio::ip::tcp::socket> sock = directSocket;
 
     if (!sock && persistentSocket && persistentSocket->is_open()) {
@@ -58,7 +58,7 @@ void Baranov_NetTransport::receive(Baranov_Message& m) {
     }
 
     if (sock && sock->is_open()) {
-        Baranov_Header h;
+        Gazdik_Header h;
         boost::system::error_code ec;
         boost::asio::read(*sock, boost::asio::buffer(&h, sizeof(h)), ec);
         if (ec) throw boost::system::system_error(ec);
@@ -80,11 +80,11 @@ void Baranov_NetTransport::receive(Baranov_Message& m) {
     }
 }
 
-void Baranov_NetTransport::ListenProcedure(std::shared_ptr<boost::asio::ip::tcp::socket> sock, int id) {
+void Gazdik_NetTransport::ListenProcedure(std::shared_ptr<boost::asio::ip::tcp::socket> sock, int id) {
     try {
-        Baranov_NetTransport transport(sock);
+        Gazdik_NetTransport transport(sock);
         while (sock->is_open()) {
-            Baranov_Message m;
+            Gazdik_Message m;
             transport.receive(m);
             m.header.senderId = id;
 
@@ -99,8 +99,8 @@ void Baranov_NetTransport::ListenProcedure(std::shared_ptr<boost::asio::ip::tcp:
         boost::system::error_code ec;
         sock->close(ec);
 
-        Baranov_Message disconnectMsg(0, id, CMD_DISCONNECT, L"");
-        disconnectMsg.header.receiverId = BARANOV_ID_SERVER;
+        Gazdik_Message disconnectMsg(0, id, CMD_DISCONNECT, L"");
+        disconnectMsg.header.receiverId = GAZDIK_ID_SERVER;
 
         {
             std::scoped_lock lock(globalNetMutex);

@@ -15,21 +15,21 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Baranov_Console.cpp">
+    <ClCompile Include="Gazdik_Console.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Baranov_Session.cpp">
+    <ClCompile Include="Gazdik_Session.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Baranov_ThreadManager.cpp">
+    <ClCompile Include="Gazdik_ThreadManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Baranov_Session.h">
+    <ClInclude Include="Gazdik_Session.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Baranov_ThreadManager.h">
+    <ClInclude Include="Gazdik_ThreadManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

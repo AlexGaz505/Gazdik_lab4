@@ -1,21 +1,21 @@
-﻿#include "Baranov_ThreadManager.h"
+﻿#include "Gazdik_ThreadManager.h"
 #include <fstream>
 #include <iostream>
 #include <filesystem>
 #include <windows.h>
 #include <sstream>
 
-std::map<int, std::shared_ptr<Baranov_Session>> Baranov_ThreadManager::sessions;
-std::map<int, std::thread> Baranov_ThreadManager::workers;
-std::mutex Baranov_ThreadManager::managerMtx;
+std::map<int, std::shared_ptr<Gazdik_Session>> Gazdik_ThreadManager::sessions;
+std::map<int, std::thread> Gazdik_ThreadManager::workers;
+std::mutex Gazdik_ThreadManager::managerMtx;
 
-void Baranov_ThreadManager::processMessage(Baranov_Message& incoming, Baranov_ITransport* netBus) {
+void Gazdik_ThreadManager::processMessage(Gazdik_Message& incoming, Gazdik_ITransport* netBus) {
     auto session = getSession(incoming.header.senderId);
-    if (session) {
+    if (session && incoming.header.command != CMD_INFO) {
         session->updateActivity();
     }
 
-    if (incoming.header.receiverId == BARANOV_ID_SERVER) {
+    if (incoming.header.receiverId == GAZDIK_ID_SERVER) {
         if (incoming.header.command == CMD_CONNECT) {
             createWorker(incoming.header.senderId, netBus);
             broadcastActiveSessions(netBus);
@@ -31,7 +31,7 @@ void Baranov_ThreadManager::processMessage(Baranov_Message& incoming, Baranov_IT
     else {
         std::lock_guard<std::mutex> lock(managerMtx);
 
-        if (incoming.header.receiverId == BARANOV_ID_BROADCAST) {
+        if (incoming.header.receiverId == GAZDIK_ID_BROADCAST) {
             for (auto& pair : sessions) {
                 if (pair.first != incoming.header.senderId) {
                     pair.second->addMessage(incoming);
@@ -47,17 +47,17 @@ void Baranov_ThreadManager::processMessage(Baranov_Message& incoming, Baranov_IT
     }
 }
 
-void Baranov_ThreadManager::createWorker(int id, Baranov_ITransport* netBus) {
+void Gazdik_ThreadManager::createWorker(int id, Gazdik_ITransport* netBus) {
     std::lock_guard<std::mutex> lock(managerMtx);
-    auto session = std::make_shared<Baranov_Session>(id);
+    auto session = std::make_shared<Gazdik_Session>(id);
     sessions[id] = session;
     workers[id] = std::thread(workerLogic, id, netBus);
     std::wcout << L"Поток (Клиент) [" << id << L"] подключен" << std::endl;
 }
 
-void Baranov_ThreadManager::removeWorker(int id) {
+void Gazdik_ThreadManager::removeWorker(int id) {
     std::thread t;
-    std::shared_ptr<Baranov_Session> s;
+    std::shared_ptr<Gazdik_Session> s;
 
     {
         std::lock_guard<std::mutex> lock(managerMtx);
@@ -68,7 +68,7 @@ void Baranov_ThreadManager::removeWorker(int id) {
         sessions.erase(id);
     }
 
-    Baranov_Message msg(id, BARANOV_ID_SERVER, CMD_CLOSE);
+    Gazdik_Message msg(id, GAZDIK_ID_SERVER, CMD_CLOSE);
     s->addMessage(msg);
 
     if (t.joinable()) {
@@ -77,8 +77,8 @@ void Baranov_ThreadManager::removeWorker(int id) {
     std::wcout << L"Поток (Клиент) [" << id << L"] отключен" << std::endl;
 }
 
-void Baranov_ThreadManager::broadcastActiveSessions(Baranov_ITransport* netBus) {
-    std::vector<std::shared_ptr<Baranov_Session>> activeSessions = getAllSessions();
+void Gazdik_ThreadManager::broadcastActiveSessions(Gazdik_ITransport* netBus) {
+    std::vector<std::shared_ptr<Gazdik_Session>> activeSessions = getAllSessions();
     std::wstringstream ss;
     for (size_t i = 0; i < activeSessions.size(); ++i) {
         ss << activeSessions[i]->sessionId;
@@ -87,18 +87,18 @@ void Baranov_ThreadManager::broadcastActiveSessions(Baranov_ITransport* netBus) 
     std::wstring activeStr = ss.str();
 
     for (const auto& session : activeSessions) {
-        Baranov_Message msg(session->sessionId, BARANOV_ID_SERVER, CMD_INFO, activeStr);
+        Gazdik_Message msg(session->sessionId, GAZDIK_ID_SERVER, CMD_INFO, activeStr);
         netBus->send(msg);
     }
 }
 
-void Baranov_ThreadManager::checkTimeouts(Baranov_ITransport* netBus) {
+void Gazdik_ThreadManager::checkTimeouts(Gazdik_ITransport* netBus) {
     while (true) {
         std::this_thread::sleep_for(std::chrono::seconds(2));
         std::vector<int> toRemove;
 
         for (const auto& session : getAllSessions()) {
-            if (session->isTimedOut(60)) {
+            if (session->isTimedOut(15)) {
                 toRemove.push_back(session->sessionId);
             }
         }
@@ -106,7 +106,7 @@ void Baranov_ThreadManager::checkTimeouts(Baranov_ITransport* netBus) {
         bool changed = false;
         for (int id : toRemove) {
             removeWorker(id);
-            Baranov_Message closeNetMsg(id, BARANOV_ID_SERVER, CMD_DISCONNECT);
+            Gazdik_Message closeNetMsg(id, GAZDIK_ID_SERVER, CMD_DISCONNECT);
             netBus->send(closeNetMsg);
             changed = true;
         }
@@ -117,22 +117,22 @@ void Baranov_ThreadManager::checkTimeouts(Baranov_ITransport* netBus) {
     }
 }
 
-std::shared_ptr<Baranov_Session> Baranov_ThreadManager::getSession(int id) {
+std::shared_ptr<Gazdik_Session> Gazdik_ThreadManager::getSession(int id) {
     std::lock_guard<std::mutex> lock(managerMtx);
     if (sessions.find(id) != sessions.end()) return sessions[id];
     return nullptr;
 }
 
-std::vector<std::shared_ptr<Baranov_Session>> Baranov_ThreadManager::getAllSessions() {
+std::vector<std::shared_ptr<Gazdik_Session>> Gazdik_ThreadManager::getAllSessions() {
     std::lock_guard<std::mutex> lock(managerMtx);
-    std::vector<std::shared_ptr<Baranov_Session>> res;
+    std::vector<std::shared_ptr<Gazdik_Session>> res;
     for (const auto& pair : sessions) {
         res.push_back(pair.second);
     }
     return res;
 }
 
-void Baranov_ThreadManager::workerLogic(int id, Baranov_ITransport* netBus) {
+void Gazdik_ThreadManager::workerLogic(int id, Gazdik_ITransport* netBus) {
     wchar_t exePath[MAX_PATH];
     GetModuleFileNameW(NULL, exePath, MAX_PATH);
     std::filesystem::path sessionDir = std::filesystem::path(exePath).parent_path() / L"Sessions";
@@ -142,7 +142,7 @@ void Baranov_ThreadManager::workerLogic(int id, Baranov_ITransport* netBus) {
     }
 
     bool isWorking = true;
-    Baranov_Message msg;
+    Gazdik_Message msg;
     auto session = getSession(id);
     if (!session) return;
 
